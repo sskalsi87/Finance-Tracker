@@ -36,6 +36,7 @@
     insights: $('#insights'),
     themeToggle: $('#themeToggle'),
     exportBtn: $('#exportBtn'),
+    backupBtn: $('#backupBtn'),
     importBtn: $('#importBtn'),
     importFile: $('#importFile'),
     clearBtn: $('#clearBtn'),
@@ -279,6 +280,12 @@
     download(csv, 'finance-tracker.csv', 'text/csv');
   }
 
+  // Full JSON backup — round-trips with Restore (Import).
+  function backupData() {
+    const stamp = todayISO();
+    download(Store.export(), `finance-tracker-backup-${stamp}.json`, 'application/json');
+  }
+
   function download(content, filename, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -351,6 +358,7 @@
     });
 
     els.exportBtn.addEventListener('click', exportData);
+    els.backupBtn.addEventListener('click', backupData);
     els.importBtn.addEventListener('click', () => els.importFile.click());
     els.importFile.addEventListener('change', (e) => {
       if (e.target.files[0]) importData(e.target.files[0]);

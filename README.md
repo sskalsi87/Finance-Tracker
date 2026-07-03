@@ -45,14 +45,15 @@ python3 -m http.server 8000
 2. Use the **Period** dropdown in the header to view a single month or *All time*.
 3. Watch the KPIs, category chart and "Ways to save" panel update instantly.
 4. Delete any transaction by hovering it and clicking ✕.
-5. Use **Export** (CSV) in the Transactions panel, or **Import** in the footer to
-   move data between browsers/devices.
+5. Use **Export** (CSV) in the Transactions panel for spreadsheets, or **Backup**
+   / **Restore** (JSON) in the footer to move your full data set between
+   browsers/devices.
 
 ## Your data & privacy
 
 All transactions live in your browser's `localStorage` under the key
 `financeTracker.v1`. Clearing your browser data — or clicking **Clear all** — will
-remove it. Because nothing leaves your device, use **Import/Export** if you want a
+remove it. Because nothing leaves your device, use **Backup/Restore** if you want a
 backup or to sync between machines.
 
 ## Project structure
