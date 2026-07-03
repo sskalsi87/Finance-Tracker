@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance Tracker</title>
+  <meta name="description" content="Track income and expenses, group spending by category, and find ways to save." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">💰</span>
+        <div>
+          <h1>Finance Tracker</h1>
+          <p class="tagline">Know where your money goes. Save more.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="month-filter">
+          <span>Period</span>
+          <select id="periodSelect" aria-label="Filter by period"></select>
+        </label>
+        <button id="themeToggle" class="icon-btn" title="Toggle light / dark" aria-label="Toggle theme">🌙</button>
+        <div class="menu">
+          <button id="dataMenuBtn" class="icon-btn" title="Data options" aria-label="Data options">⋯</button>
+          <div id="dataMenu" class="menu-panel" hidden>
+            <button data-action="export-json">Export data (JSON)</button>
+            <button data-action="export-csv">Export as CSV</button>
+            <button data-action="import-json">Import data (JSON)</button>
+            <button data-action="load-sample">Load sample data</button>
+            <button data-action="clear-all" class="danger">Clear all data</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Summary cards -->
+    <section class="summary" aria-label="Summary">
+      <div class="card stat">
+        <span class="stat-label">Income</span>
+        <span class="stat-value income" id="totalIncome">$0.00</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">Expenses</span>
+        <span class="stat-value expense" id="totalExpense">$0.00</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">Net (Savings)</span>
+        <span class="stat-value" id="netBalance">$0.00</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-label">Savings rate</span>
+        <span class="stat-value" id="savingsRate">—</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- Left column: add + insights -->
+      <div class="col-left">
+        <section class="card form-card">
+          <h2>Add transaction</h2>
+          <form id="txForm" autocomplete="off">
+            <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+              <button type="button" class="type-btn active" data-type="expense" aria-pressed="true">Expense</button>
+              <button type="button" class="type-btn" data-type="income" aria-pressed="false">Income</button>
+            </div>
+            <input type="hidden" id="txType" value="expense" />
+
+            <label class="field">
+              <span>Amount</span>
+              <div class="amount-input">
+                <span class="currency-prefix">$</span>
+                <input type="number" id="txAmount" step="0.01" min="0" placeholder="0.00" required />
+              </div>
+            </label>
+
+            <label class="field">
+              <span>Category</span>
+              <select id="txCategory" required></select>
+            </label>
+
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="txDate" required />
+            </label>
+
+            <label class="field">
+              <span>Note <em>(optional)</em></span>
+              <input type="text" id="txNote" placeholder="e.g. Weekly groceries" maxlength="80" />
+            </label>
+
+            <button type="submit" class="primary-btn">Add transaction</button>
+          </form>
+        </section>
+
+        <section class="card insights-card">
+          <h2>Insights</h2>
+          <div id="insights" class="insights"></div>
+        </section>
+      </div>
+
+      <!-- Right column: charts + list -->
+      <div class="col-right">
+        <section class="card">
+          <div class="card-head">
+            <h2>Spending by category</h2>
+            <span class="muted" id="breakdownTotal"></span>
+          </div>
+          <div id="categoryBreakdown" class="breakdown"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Monthly trend</h2>
+            <span class="muted">Income vs. expenses</span>
+          </div>
+          <div id="trendChart" class="trend"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Transactions</h2>
+            <input type="search" id="searchBox" placeholder="Search notes / categories…" aria-label="Search transactions" />
+          </div>
+          <div id="txList" class="tx-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <span>Your data is stored only in this browser (localStorage). Export regularly to back it up.</span>
+    </footer>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json" hidden />
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

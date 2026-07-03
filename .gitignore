@@ -1,0 +1,12 @@
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Node (in case tooling is added later)
+node_modules/
+
+# Local scratch
+screenshot.png
+*.local
