@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">💰</span>
+        <span class="brand-name">Finance<br />Tracker</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-item is-active" data-view="dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </button>
+        <button class="nav-item" data-view="transactions">
+          <span class="nav-icon">🧾</span> Transactions
+        </button>
+        <button class="nav-item" data-view="categories">
+          <span class="nav-icon">🗂️</span> Categories
+        </button>
+        <button class="nav-item" data-view="insights">
+          <span class="nav-icon">💡</span> Insights
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-block" id="exportBtn">⬇︎ Export data</button>
+        <label class="btn btn-ghost btn-block" for="importInput">⬆︎ Import data</label>
+        <input type="file" id="importInput" accept="application/json" hidden />
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <p class="page-sub" id="pageSub">Your money at a glance</p>
+        </div>
+        <div class="topbar-actions">
+          <select id="monthFilter" class="select" aria-label="Filter by month"></select>
+          <button class="btn btn-primary" id="addBtn">＋ Add transaction</button>
+        </div>
+      </header>
+
+      <!-- Dashboard view -->
+      <section class="view is-active" id="view-dashboard">
+        <div class="stat-grid">
+          <div class="stat-card stat-income">
+            <div class="stat-label">Income</div>
+            <div class="stat-value" id="statIncome">£0.00</div>
+            <div class="stat-meta" id="statIncomeMeta"></div>
+          </div>
+          <div class="stat-card stat-expense">
+            <div class="stat-label">Expenses</div>
+            <div class="stat-value" id="statExpense">£0.00</div>
+            <div class="stat-meta" id="statExpenseMeta"></div>
+          </div>
+          <div class="stat-card stat-net">
+            <div class="stat-label">Net saved</div>
+            <div class="stat-value" id="statNet">£0.00</div>
+            <div class="stat-meta" id="statNetMeta"></div>
+          </div>
+          <div class="stat-card stat-rate">
+            <div class="stat-label">Savings rate</div>
+            <div class="stat-value" id="statRate">0%</div>
+            <div class="stat-meta" id="statRateMeta">of income kept</div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Spending by category</h2>
+            </div>
+            <div class="donut-wrap">
+              <svg id="donut" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Spending by category"></svg>
+              <div class="donut-center">
+                <div class="donut-center-label">Spent</div>
+                <div class="donut-center-value" id="donutTotal">£0.00</div>
+              </div>
+            </div>
+            <div class="legend" id="donutLegend"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Income vs. expenses</h2>
+              <span class="panel-hint">last 6 months</span>
+            </div>
+            <div class="bars" id="trendBars"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recent transactions</h2>
+            <button class="btn btn-ghost btn-sm" data-view="transactions">View all →</button>
+          </div>
+          <div id="recentList"></div>
+        </div>
+      </section>
+
+      <!-- Transactions view -->
+      <section class="view" id="view-transactions">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>All transactions</h2>
+            <div class="filter-row">
+              <input type="search" id="txSearch" class="input" placeholder="Search…" />
+              <select id="txTypeFilter" class="select">
+                <option value="all">All types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expenses</option>
+              </select>
+              <select id="txCatFilter" class="select"><option value="all">All categories</option></select>
+            </div>
+          </div>
+          <div id="txList"></div>
+        </div>
+      </section>
+
+      <!-- Categories view -->
+      <section class="view" id="view-categories">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Categories</h2>
+            <button class="btn btn-primary btn-sm" id="addCatBtn">＋ New category</button>
+          </div>
+          <div id="catList"></div>
+        </div>
+      </section>
+
+      <!-- Insights view -->
+      <section class="view" id="view-insights">
+        <div class="panel">
+          <div class="panel-head"><h2>Where you can save</h2></div>
+          <div id="insightsList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Transaction modal -->
+  <div class="modal-backdrop" id="txModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+      <div class="modal-head">
+        <h3 id="txModalTitle">Add transaction</h3>
+        <button class="icon-btn" id="txModalClose" aria-label="Close">✕</button>
+      </div>
+      <form id="txForm" class="modal-body">
+        <input type="hidden" id="txId" />
+        <div class="type-toggle">
+          <label class="type-opt">
+            <input type="radio" name="txType" value="expense" checked />
+            <span>💸 Expense</span>
+          </label>
+          <label class="type-opt">
+            <input type="radio" name="txType" value="income" />
+            <span>💷 Income</span>
+          </label>
+        </div>
+        <div class="field">
+          <label for="txAmount">Amount</label>
+          <div class="amount-input">
+            <span class="currency-sign">£</span>
+            <input type="number" id="txAmount" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="txCategory">Category</label>
+          <select id="txCategory" required></select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="txDate">Date</label>
+            <input type="date" id="txDate" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="txNote">Note (optional)</label>
+          <input type="text" id="txNote" placeholder="e.g. Weekly shop at Tesco" maxlength="80" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="txDeleteBtn" hidden>Delete</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" id="txCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category modal -->
+  <div class="modal-backdrop" id="catModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+      <div class="modal-head">
+        <h3 id="catModalTitle">New category</h3>
+        <button class="icon-btn" id="catModalClose" aria-label="Close">✕</button>
+      </div>
+      <form id="catForm" class="modal-body">
+        <input type="hidden" id="catId" />
+        <div class="field">
+          <label for="catName">Name</label>
+          <input type="text" id="catName" placeholder="e.g. Groceries" required maxlength="30" />
+        </div>
+        <div class="field">
+          <label for="catBudget">Monthly budget (optional)</label>
+          <div class="amount-input">
+            <span class="currency-sign">£</span>
+            <input type="number" id="catBudget" step="0.01" min="0" placeholder="0.00" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Colour</label>
+          <div class="swatches" id="catSwatches"></div>
+        </div>
+        <div class="modal-actions">
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" id="catCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
