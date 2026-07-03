@@ -1,0 +1,10 @@
+# Dependencies (only used for local browser testing, not part of the app)
+node_modules/
+package.json
+package-lock.json
+
+# OS / editor cruft
+.DS_Store
+*.log
+.vscode/
+.idea/
